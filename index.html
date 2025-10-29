@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="水分子が氷の結晶構造を作る過程を3Dで視覚化するシミュレーション">
+    <title>水分子の氷結晶化シミュレーション | H2O Ice Formation</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- ヘッダー -->
+        <header class="header">
+            <h1>水分子の氷結晶化シミュレーション</h1>
+            <p class="subtitle">H₂O分子が集まって氷の結晶格子を作る過程</p>
+        </header>
+
+        <!-- メインコンテンツ -->
+        <main class="main-content">
+            <!-- 3Dビューポート -->
+            <div class="viewport-container">
+                <div id="viewport" aria-label="3D分子表示エリア"></div>
+
+                <!-- ローディング表示 -->
+                <div id="loading" class="loading">
+                    <div class="spinner"></div>
+                    <p>3Dモデルを読み込み中...</p>
+                </div>
+
+                <!-- FPS表示 -->
+                <div id="fpsCounter" class="fps-counter">FPS: 60</div>
+            </div>
+
+            <!-- フェーズインジケーター -->
+            <section class="phase-section" aria-label="シミュレーションフェーズ">
+                <div class="phase-title">現在のフェーズ:</div>
+                <div class="phase-buttons">
+                    <button class="phase-btn active" data-phase="1" aria-label="フェーズ1: 単一水分子">
+                        <span class="phase-number">1</span>
+                        <span class="phase-name">単一分子</span>
+                    </button>
+                    <button class="phase-btn" data-phase="2" aria-label="フェーズ2: 水素結合">
+                        <span class="phase-number">2</span>
+                        <span class="phase-name">水素結合</span>
+                    </button>
+                    <button class="phase-btn" data-phase="3" aria-label="フェーズ3: 正四面体">
+                        <span class="phase-number">3</span>
+                        <span class="phase-name">正四面体</span>
+                    </button>
+                    <button class="phase-btn" data-phase="4" aria-label="フェーズ4: 六角形層">
+                        <span class="phase-number">4</span>
+                        <span class="phase-name">六角形層</span>
+                    </button>
+                    <button class="phase-btn" data-phase="5" aria-label="フェーズ5: 3D結晶">
+                        <span class="phase-number">5</span>
+                        <span class="phase-name">3D結晶</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 再生コントロール -->
+            <section class="controls-section" aria-label="再生コントロール">
+                <div class="playback-controls">
+                    <button id="prevBtn" class="control-btn" aria-label="前のフェーズ" title="前のフェーズ">
+                        <span>⏮️</span>
+                    </button>
+                    <button id="playPauseBtn" class="control-btn primary" aria-label="再生" title="再生/一時停止">
+                        <span>▶️</span>
+                    </button>
+                    <button id="nextBtn" class="control-btn" aria-label="次のフェーズ" title="次のフェーズ">
+                        <span>⏭️</span>
+                    </button>
+                    <button id="resetBtn" class="control-btn" aria-label="リセット" title="最初に戻る">
+                        <span>⏹️</span>
+                    </button>
+                    <select id="speedSelect" class="control-select" aria-label="再生速度">
+                        <option value="0.5">速度: 0.5x</option>
+                        <option value="1" selected>速度: 1x</option>
+                        <option value="2">速度: 2x</option>
+                        <option value="4">速度: 4x</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- 表示オプション -->
+            <section class="options-section" aria-label="表示オプション">
+                <h3 class="section-title">表示オプション</h3>
+                <div class="options-grid">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="showHBonds" checked>
+                        <span>水素結合を表示</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="showLabels" checked>
+                        <span>原子ラベル</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="showAngles">
+                        <span>結合角度</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="showHexagon" checked>
+                        <span>六角形を強調</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="showGrid">
+                        <span>グリッド表示</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="autoRotate">
+                        <span>自動回転</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- 視点プリセット -->
+            <section class="view-section" aria-label="視点プリセット">
+                <h3 class="section-title">視点</h3>
+                <div class="view-buttons">
+                    <button class="view-btn" data-view="front" aria-label="正面ビュー">
+                        <span>📐</span>
+                        <span>正面</span>
+                    </button>
+                    <button class="view-btn" data-view="top" aria-label="上面ビュー">
+                        <span>📐</span>
+                        <span>上面</span>
+                    </button>
+                    <button class="view-btn" data-view="side" aria-label="側面ビュー">
+                        <span>📐</span>
+                        <span>側面</span>
+                    </button>
+                    <button class="view-btn" data-view="iso" aria-label="等角投影ビュー">
+                        <span>📐</span>
+                        <span>等角投影</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 解説パネル -->
+            <section class="explanation-section" aria-label="解説">
+                <h3 class="section-title" id="explanationTitle">フェーズ1: 単一水分子</h3>
+                <div class="explanation-content" id="explanationContent">
+                    <p>水分子（H₂O）は、1個の酸素原子（O）と2個の水素原子（H）からなります。</p>
+                    <ul>
+                        <li><strong>形状:</strong> 折れ線型（V字型）</li>
+                        <li><strong>H-O-H角度:</strong> 約104.5度</li>
+                        <li><strong>極性:</strong> 酸素側がマイナス（δ-）、水素側がプラス（δ+）</li>
+                    </ul>
+                    <p>この極性が、水素結合を可能にします。</p>
+                </div>
+            </section>
+
+            <!-- 凡例 -->
+            <section class="legend-section" aria-label="凡例">
+                <h3 class="section-title">凡例</h3>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ff3333;"></div>
+                        <span>酸素原子（O）</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ffffff; border: 1px solid #666;"></div>
+                        <span>水素原子（H）</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-line solid"></div>
+                        <span>共有結合（O-H）</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-line dashed"></div>
+                        <span>水素結合（O···H）</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- フッター -->
+        <footer class="footer">
+            <p>&copy; 2025 水分子の氷結晶化シミュレーション | 教育用途</p>
+            <p class="controls-hint">
+                <strong>操作:</strong> 左ドラッグ: 回転 | ホイール: ズーム | 右ドラッグ: 移動
+            </p>
+        </footer>
+    </div>
+
+    <!-- スクリーンリーダー用ライブリージョン -->
+    <div role="status" aria-live="polite" aria-atomic="true" class="sr-only" id="liveRegion"></div>
+
+    <!-- Import Map for Three.js -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <!-- Main Script (ES6 Module) -->
+    <script type="module" src="script.js"></script>
+</body>
+</html>
